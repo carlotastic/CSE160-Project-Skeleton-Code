@@ -82,11 +82,30 @@ implementation{
       return -1;
    }
 
-    void setState(uint8_t id, uint8_t s){
+   // log every congestion-window change (used for the cwnd plot)
+   void logCwnd(uint8_t id, char* reason){
+      dbg(CWND_CHANNEL, "conn=%hhu CWND cwnd=%hu ssthresh=%hu inflight=%hu %s\n",
+          id, conns[id].cwnd, conns[id].ssthresh,
+          (uint16_t)(conns[id].sndNxt - conns[id].sndUna), reason);
+   }
+
+   void setState(uint8_t id, uint8_t s){
       dbg(TRANSPORT_CHANNEL, "conn=%hhu %hu:%hhu->%hu:%hhu %s -> %s\n",
          id, TOS_NODE_ID, conns[id].localPort, conns[id].remoteAddr, conns[id].remotePort,
          stateName(conns[id].state), stateName(s));
       conns[id].state = s;
+
+      // a new connection starts with a 1-segment congestion window (slow start)
+      if(s == TCP_ESTABLISHED){
+         conns[id].cwnd     = TCP_MAX_DATA;
+         conns[id].ssthresh = TCP_INIT_SSTHRESH;
+         conns[id].caAcked  = 0;
+         conns[id].dupAcks  = 0;
+         conns[id].recover  = 0;
+         if(USE_CONGESTION_CONTROL){
+            logCwnd(id, "start (slow start)");
+         }
+      }
    }
 
    uint8_t freeRecvSpace(uint8_t id){
@@ -152,6 +171,52 @@ implementation{
    }
 
 
+   // CONGESTION SIGNAL -> multiplicative decrease
+   // timeout = severe (back to 1 segment), 3 duplicate ACKs = mild (halve)
+   void cutWindow(uint8_t id, bool timeout){
+      tcpConn* c;
+      uint16_t inFlight;
+
+      c = &conns[id];
+      inFlight = c->sndNxt - c->sndUna;
+
+      c->ssthresh = inFlight / 2;
+      if(c->ssthresh < 2 * TCP_MAX_DATA){
+         c->ssthresh = 2 * TCP_MAX_DATA;     // never below 2 segments
+      }
+      if(timeout){
+         c->cwnd = TCP_MAX_DATA;             // start over with slow start
+         logCwnd(id, "LOSS (timeout): cwnd back to 1 segment");
+      } else{
+         c->cwnd = c->ssthresh;              // cut in half
+         logCwnd(id, "LOSS (3 duplicate ACKs): cwnd halved");
+      }
+      c->caAcked = 0;
+      c->dupAcks = 0;
+   }
+
+   // new data was ACKed -> grow the window
+   void growWindow(uint8_t id, uint16_t acked){
+      tcpConn* c;
+
+      c = &conns[id];
+      if(c->cwnd < c->ssthresh){
+         // SLOW START: +1 segment per ACK (doubles every round trip)
+         c->cwnd += (acked < TCP_MAX_DATA) ? acked : TCP_MAX_DATA;
+         if(c->cwnd > TCP_BUFFER_SIZE){ c->cwnd = TCP_BUFFER_SIZE; }
+         logCwnd(id, "slow start");
+      } else{
+         // ADDITIVE INCREASE: +1 segment per full window of ACKed bytes
+         c->caAcked += acked;
+         if(c->caAcked >= c->cwnd){
+            c->caAcked -= c->cwnd;
+            c->cwnd += TCP_MAX_DATA;
+            if(c->cwnd > TCP_BUFFER_SIZE){ c->cwnd = TCP_BUFFER_SIZE; }
+            logCwnd(id, "additive increase");
+         }
+      }
+   }
+
 
    // sender side 
 
@@ -165,9 +230,28 @@ implementation{
 
       // only trust ACKs between what's already ACKed and what we actually sent
       if(ack >= c->sndUna && ack <= c->sndNxt){
+         // EXTRA CREDIT: a duplicate ACK = same ack number, no new data ACKed,
+         // window unchanged, and we still have data in flight -> a segment was probably lost
+         if(USE_CONGESTION_CONTROL && ack == c->sndUna && c->sndNxt != c->sndUna
+            && seg->flags == TCP_FLAG_ACK && seg->window == c->peerWindow
+            && c->sndUna >= c->recover){
+            c->dupAcks++;
+            if(c->dupAcks == TCP_DUPACK_THRESHOLD){
+               dbg(TRANSPORT_CHANNEL, "conn=%hhu 3 duplicate ACKs for %hu: fast retransmit\n", id, ack);
+               cutWindow(id, FALSE);
+               c->recover = c->sndNxt;   // ignore older duplicates until we pass this point
+               c->sndNxt = c->sndUna;    // resend from the oldest unACKed byte (trySend runs after)
+               startTimer(id);
+            }
+         }
+
          c->peerWindow = seg->window; // newest valid window
          c->retries = 0;
          if(ack > c->sndUna){
+            if(USE_CONGESTION_CONTROL){
+               growWindow(id, ack - c->sndUna);   // new data ACKed: grow cwnd
+               c->dupAcks = 0;
+            }
             c->sndUna = ack; // bytes before ack are confirmed: space is free
             stopTimer(id); // what we waited for arrived
             dbg(TRANSPORT_CHANNEL, "conn=%hhu ACK %hu accepted, in flight=%hu, peer wnd=%hhu\n",
@@ -228,8 +312,12 @@ implementation{
             return;
          }
 
-         // limit = the smaller of our fixed window and the receiver's free space
+         // limit = the smaller of our sending window and the receiver's free space.
+         // sending window = fixed 44 bytes, or the congestion window (extra credit)
          limit = TCP_SEND_WINDOW;
+         if(USE_CONGESTION_CONTROL){
+            limit = c->cwnd;
+         }
          if(c->peerWindow < limit){
             limit = c->peerWindow;
          }
@@ -503,6 +591,10 @@ implementation{
                sendSegment(id, TCP_FLAG_DATA, c->sndNxt, probe, 1);
                c->sndNxt += 1;
             } else if(c->sndNxt != c->sndUna) {
+               if(USE_CONGESTION_CONTROL){
+                  cutWindow(id, TRUE);        // timeout = severe congestion signal
+                  c->recover = c->sndNxt;
+               }
                dbg(TRANSPORT_CHANNEL, "conn=%hhu resending from seq %hu\n", id, c->sndUna);
                c->sndNxt = c->sndUna; // go back to the oldest unACKed byte
                trySend(id);

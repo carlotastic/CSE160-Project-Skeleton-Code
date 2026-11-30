@@ -42,6 +42,7 @@ class TestSim:
     # Project 3
     TRANSPORT_CHANNEL="transport";
     TCP_DETAIL_CHANNEL="tcpdetail";
+    CWND_CHANNEL="cwnd";
 
     # Personal Debuggin Channels for some of the additional models implemented.
     HASHMAP_CHANNEL="hashmap";

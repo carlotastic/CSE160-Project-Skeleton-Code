@@ -2,7 +2,7 @@
 #define TCP_H
 
 #include "packet.h"
-
+#define USE_CONGESTION_CONTROL 0
 
 // TCP flags
 enum{
@@ -19,6 +19,8 @@ enum{
     TCP_MAX_DATA = PACKET_MAX_PAYLOAD_SIZE - TCP_HEADER_LENGTH,
     TCP_BUFFER_SIZE = 128, // What is this for?
     TCP_SEND_WINDOW = 44, // fixed sender window size
+    TCP_INIT_SSTHRESH = 128,   // slow start until cwnd reaches this (bytes)
+    TCP_DUPACK_THRESHOLD = 3,  // this many duplicate ACKs in a row = a lost segment
     MAX_CONNECTIONS = 4, // What is this for?
     TCP_TICK_MS = 250,
     TCP_RTO_MS = 3000, // What is this
@@ -46,14 +48,14 @@ typedef nx_struct tcpSegment{
    nx_uint8_t  srcPort;
    nx_uint8_t  destPort;
    nx_uint8_t  flags;
-   nx_uint16_t seq;     // first byte of this segment (or the SYN/FIN's number)
-   nx_uint16_t ack;     // next byte we expect from the other side
-   nx_uint8_t  window;  // free space in our receive buffer
-   nx_uint8_t  len;     // number of data bytes
+   nx_uint16_t seq; // first byte of this segment (or the SYN/FIN's number)
+   nx_uint16_t ack; // next byte we expect from the other side
+   nx_uint8_t  window; // free space in our receive buffer
+   nx_uint8_t  len; // number of data bytes
    nx_uint8_t  data[TCP_MAX_DATA];
 } tcpSegment;
 
-typedef struct cpConn{
+typedef struct tcpConn{
     uint8_t state;
     uint8_t localPort;
     uint16_t remoteAddr;
@@ -77,6 +79,13 @@ typedef struct cpConn{
     // timer 
     uint32_t deadline;
     uint8_t retries;
+
+    // congestion control (extra credit)
+    uint16_t cwnd; // congestion window in bytes
+    uint16_t ssthresh;// slow-start threshold in bytes
+    uint16_t caAcked; // bytes ACKed since cwnd last grew (congestion avoidance)
+    uint8_t  dupAcks; // duplicate ACKs in a row
+    uint16_t recover; // no new fast retransmit until sndUna passes this
 
 } tcpConn;
 
