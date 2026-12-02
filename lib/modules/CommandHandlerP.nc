@@ -74,19 +74,13 @@ implementation{
                 signal CommandHandler.printRouteTable();
                 break;
 
+            // Project 3's cmdTestClient / cmdTestServer / cmdClientClose drove the
+            // transport directly. Project 4 requires the app to use sockets, so
+            // they were replaced by the stream commands below.
             case CMD_TEST_CLIENT:
-                dbg(COMMAND_CHANNEL, "Command Type: Test Client\n");
-                signal CommandHandler.setTestClient(buff[0], buff[1], buff[2], ((uint16_t) buff[3] << 8) | buff[4]);
-                break;
-
             case CMD_TEST_SERVER:
-                dbg(COMMAND_CHANNEL, "Command Type: Test Server\n");
-                signal CommandHandler.setTestServer(buff[0]);
-                break;
-
             case CMD_CLIENT_CLOSE:
-                dbg(COMMAND_CHANNEL, "Command Type: Client Close\n");
-                signal CommandHandler.clientClose(buff[0], buff[1], buff[2]);
+                dbg(COMMAND_CHANNEL, "Project 3 test command %d retired: use the Project 4 stream commands\n", commandID);
                 break;
 
             // TEST ONLY. buff: [src, flags, valueHigh, valueLow, count]
@@ -95,16 +89,64 @@ implementation{
                 signal CommandHandler.setDropRule(buff[0], buff[1],
                     ((uint16_t) buff[2] << 8) | buff[3], buff[4]);
                 break;
-            
-            // TEST ONLY: stop / restart this node's test consumer
+
+            // TEST ONLY: pause / resume app reads on one socket. buff: [localPort, remoteNode, remotePort]
             case CMD_PAUSE:
-                dbg(COMMAND_CHANNEL, "Command Type: Pause Consumer\n");
-                signal CommandHandler.pauseConsumer();
+                dbg(COMMAND_CHANNEL, "Command Type: Pause Reads\n");
+                signal CommandHandler.pauseConsumer(buff[0], buff[1], buff[2]);
                 break;
 
             case CMD_RESUME:
-                dbg(COMMAND_CHANNEL, "Command Type: Resume Consumer\n");
-                signal CommandHandler.resumeConsumer();
+                dbg(COMMAND_CHANNEL, "Command Type: Resume Reads\n");
+                signal CommandHandler.resumeConsumer(buff[0], buff[1], buff[2]);
+                break;
+
+            // ---- Project 4 stream sockets ----
+            // buff: [port, readChunk, backlog]
+            case CMD_STREAM_SERVER:
+                dbg(COMMAND_CHANNEL, "Command Type: Stream Server\n");
+                signal CommandHandler.streamServer(buff[0], buff[1], buff[2]);
+                break;
+
+            // buff: [localPort, serverNode, serverPort, tag0, tag1, writeChunk, readChunk, lenHi, lenLo, flags]
+            case CMD_STREAM_CLIENT:
+                dbg(COMMAND_CHANNEL, "Command Type: Stream Client\n");
+                signal CommandHandler.streamClient(buff[0], buff[1], buff[2], &buff[3], buff[5], buff[6],
+                    ((uint16_t) buff[7] << 8) | buff[8], buff[9]);
+                break;
+
+            // buff: [localPort]
+            case CMD_STREAM_START:
+                dbg(COMMAND_CHANNEL, "Command Type: Stream Start\n");
+                signal CommandHandler.streamStart(buff[0]);
+                break;
+
+            // buff: [localPort, tag0, tag1, lenHi, lenLo]
+            case CMD_STREAM_SEND:
+                dbg(COMMAND_CHANNEL, "Command Type: Stream Send\n");
+                signal CommandHandler.streamSend(buff[0], &buff[1], ((uint16_t) buff[3] << 8) | buff[4]);
+                break;
+
+            // buff: [localPort]
+            case CMD_STREAM_CLOSE:
+                dbg(COMMAND_CHANNEL, "Command Type: Stream Close\n");
+                signal CommandHandler.streamClose(buff[0]);
+                break;
+
+            case CMD_SOCKET_TEST:
+                dbg(COMMAND_CHANNEL, "Command Type: Socket API Test\n");
+                signal CommandHandler.socketTest();
+                break;
+
+            case CMD_SOCKET_DUMP:
+                dbg(COMMAND_CHANNEL, "Command Type: Socket Table Dump\n");
+                signal CommandHandler.socketDump();
+                break;
+
+            // buff: [port]
+            case CMD_STREAM_STOP:
+                dbg(COMMAND_CHANNEL, "Command Type: Stream Server Stop\n");
+                signal CommandHandler.streamStop(buff[0]);
                 break;
 
             default:

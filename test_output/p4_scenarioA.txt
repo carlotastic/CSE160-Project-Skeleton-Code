@@ -1,0 +1,545 @@
+random seed 1
+Creating Topo!
+Number of Motes 4
+  1   2   -54.0
+  2   1   -54.0
+  2   3   -54.0
+  3   2   -54.0
+  2   4   -54.0
+  4   2   -54.0
+Creating noise model for  1
+Creating noise model for  2
+Creating noise model for  3
+Creating noise model for  4
+noise trace no_noise.txt
+==============================================================================
+=== routing: neighbor discovery + DV converge for 60 s, then verify routes with ping
+==============================================================================
+Adding Channel routing
+0:1:0.015625143 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 1, next hop: 2, cost: 2
+0:1:0.245620855 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 1, next hop: 3, cost: 1
+0:1:0.305969471 DEBUG (3): PING from 1 arrived. Payload: check
+0:1:0.305969471 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 1, next hop: 2, cost: 2
+0:1:0.373230359 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 1, next hop: 1, cost: 1
+0:1:0.381347928 DEBUG (1): PINGREPLY from 3 arrived
+0:1:3.017578268 DEBUG (1): Routing Packet - src: 1, dest: 4, seq: 2, next hop: 2, cost: 2
+0:1:3.194656477 DEBUG (2): Routing Packet - src: 1, dest: 4, seq: 2, next hop: 4, cost: 1
+0:1:3.453369363 DEBUG (4): PING from 1 arrived. Payload: check
+0:1:3.453369363 DEBUG (4): Routing Packet - src: 4, dest: 1, seq: 1, next hop: 2, cost: 2
+0:1:3.621658852 DEBUG (2): Routing Packet - src: 4, dest: 1, seq: 1, next hop: 1, cost: 1
+0:1:3.762893910 DEBUG (1): PINGREPLY from 4 arrived
+0:1:6.039062643 DEBUG (4): Routing Packet - src: 4, dest: 3, seq: 2, next hop: 2, cost: 2
+0:1:6.333130372 DEBUG (2): Routing Packet - src: 4, dest: 3, seq: 2, next hop: 3, cost: 1
+0:1:6.425262683 DEBUG (3): PING from 4 arrived. Payload: check
+0:1:6.425262683 DEBUG (3): Routing Packet - src: 3, dest: 4, seq: 2, next hop: 2, cost: 2
+0:1:6.454529180 DEBUG (2): Routing Packet - src: 3, dest: 4, seq: 2, next hop: 4, cost: 1
+0:1:6.676529173 DEBUG (4): PINGREPLY from 3 arrived
+0:1:9.042968903 DEBUG (1): Routing table for node 1:
+0:1:9.042968903 DEBUG (1): Dest	NextHop	Cost	State
+0:1:9.042968903 DEBUG (1): 1	1	0	VALID
+0:1:9.042968903 DEBUG (1): 2	2	1	VALID
+0:1:9.042968903 DEBUG (1): 4	2	2	VALID
+0:1:9.042968903 DEBUG (1): 3	2	2	VALID
+Adding Channel Project4Sockets
+Adding Channel Project4App
+Adding Channel transport
+==============================================================================
+=== SCENARIO A: 1:10 (A1) and 1:11 (A2) -> 3:41, one listener accepted twice
+==============================================================================
+0:1:10.048828268 DEBUG (3): node=3 fd=1 SOCKET allocated (gen 1)
+0:1:10.048828268 DEBUG (3): node=3 fd=1 BIND local=3:41
+0:1:10.048828268 DEBUG (3): node=3 fd=1 LISTEN local=3:41 backlog=2
+0:1:10.048828268 DEBUG (3): node=3 fd=1 SERVER echo service listening on 3:41 (reads of 19 bytes, echo buffer 32 per socket)
+0:1:10.553711081 DEBUG (1): node=1 fd=1 SOCKET allocated (gen 1)
+0:1:10.553711081 DEBUG (1): node=1 fd=1 BIND local=1:10
+0:1:10.553711081 DEBUG (1): conn=0 allocated
+0:1:10.553711081 DEBUG (1): conn=0 1:10->3:41 CLOSED -> SYN_SENT
+0:1:10.553711081 DEBUG (1): node=1 fd=1 CONNECT local=1:10 remote=3:41 started (conn record 0)
+0:1:10.553711081 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] CLIENT prepared: message 256 bytes ("A1@0000 A1@0008 ..." + LF), write<=31 read<=7 hold=no
+0:1:10.814895862 DEBUG (3): node=3 fd=2 [3:41<->1:10] HANDSHAKING (reserved for listener fd=1, conn record 0, 1/2 pending)
+0:1:10.814895862 DEBUG (3): conn=0 allocated
+0:1:10.814895862 DEBUG (3): conn=0 3:41->1:10 CLOSED -> SYN_RCVD
+0:1:11.055664339 DEBUG (1): node=1 fd=2 SOCKET allocated (gen 1)
+0:1:11.055664339 DEBUG (1): node=1 fd=2 BIND local=1:11
+0:1:11.055664339 DEBUG (1): conn=1 allocated
+0:1:11.055664339 DEBUG (1): conn=1 1:11->3:41 CLOSED -> SYN_SENT
+0:1:11.055664339 DEBUG (1): node=1 fd=2 CONNECT local=1:11 remote=3:41 started (conn record 1)
+0:1:11.055664339 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] CLIENT prepared: message 256 bytes ("A2@0000 A2@0008 ..." + LF), write<=31 read<=19 hold=no
+0:1:11.322891467 DEBUG (1): conn=0 1:10->3:41 SYN_SENT -> ESTABLISHED
+0:1:11.322891467 DEBUG (1): node=1 fd=1 [1:10<->3:41] CONNECTED
+0:1:11.322891467 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] CONNECTED; checks: read(len 0)=0 write(len 0)=0 read(empty)=WOULD_BLOCK
+0:1:11.409851305 DEBUG (3): node=3 fd=3 [3:41<->1:11] HANDSHAKING (reserved for listener fd=1, conn record 1, 2/2 pending)
+0:1:11.409851305 DEBUG (3): conn=1 allocated
+0:1:11.409851305 DEBUG (3): conn=1 3:41->1:11 CLOSED -> SYN_RCVD
+0:1:11.441757435 DEBUG (3): conn=0 3:41->1:10 SYN_RCVD -> ESTABLISHED
+0:1:11.441757435 DEBUG (3): node=3 fd=2 [3:41<->1:10] READY_TO_ACCEPT (transport ESTABLISHED, waiting for accept on fd=1)
+0:1:11.441757435 DEBUG (3): node=3 fd=1 ACCEPT_READY notification: a completed connection is waiting (accepted on the next service pass)
+0:1:11.484375409 DEBUG (3): node=3 fd=2 ACCEPT local=3:41 remote=1:10 (listener fd=1, conn record 0, 1 still pending)
+0:1:11.484375409 DEBUG (3): node=3 fd=2 [3:41<-1:10] SERVER got this fd from accept(fd=1); echo service starts (listener stays open)
+0:1:11.484375409 DEBUG (3): node=3 fd=1 accept -> WOULD_BLOCK: no other completed connection waiting (listener stays open)
+0:1:11.603561647 DEBUG (1): conn=1 1:11->3:41 SYN_SENT -> ESTABLISHED
+0:1:11.603561647 DEBUG (1): node=1 fd=2 [1:11<->3:41] CONNECTED
+0:1:11.603561647 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] CONNECTED; checks: read(len 0)=0 write(len 0)=0 read(empty)=WOULD_BLOCK
+0:1:11.717270124 DEBUG (3): conn=1 3:41->1:11 SYN_RCVD -> ESTABLISHED
+0:1:11.717270124 DEBUG (3): node=3 fd=3 [3:41<->1:11] READY_TO_ACCEPT (transport ESTABLISHED, waiting for accept on fd=1)
+0:1:11.717270124 DEBUG (3): node=3 fd=1 ACCEPT_READY notification: a completed connection is waiting (accepted on the next service pass)
+0:1:11.777344169 DEBUG (3): node=3 fd=3 ACCEPT local=3:41 remote=1:11 (listener fd=1, conn record 1, 0 still pending)
+0:1:11.777344169 DEBUG (3): node=3 fd=3 [3:41<-1:11] SERVER got this fd from accept(fd=1); echo service starts (listener stays open)
+0:1:11.777344169 DEBUG (3): node=3 fd=1 accept -> WOULD_BLOCK: no other completed connection waiting (listener stays open)
+==============================================================================
+=== both connections established and accepted BEFORE either transfer starts
+==============================================================================
+0:1:19.058593893 DEBUG (3): node=3 SOCKET TABLE: 3/10 descriptors used, 4 transport records, max backlog 4
+0:1:19.058593893 DEBUG (3): node=3   fd=1 gen=1 LISTEN local=3:41 backlog=2 pending=0
+0:1:19.058593893 DEBUG (3): node=3   fd=2 gen=1 CONNECTED local=3:41 remote=1:10 conn=0 tcp=ESTABLISHED unread=0 unacked=0
+0:1:19.058593893 DEBUG (3): node=3   fd=3 gen=1 CONNECTED local=3:41 remote=1:11 conn=1 tcp=ESTABLISHED unread=0 unacked=0
+0:1:19.570312643 DEBUG (1): node=1 SOCKET TABLE: 2/10 descriptors used, 4 transport records, max backlog 4
+0:1:19.570312643 DEBUG (1): node=1   fd=1 gen=1 CONNECTED local=1:10 remote=3:41 conn=0 tcp=ESTABLISHED unread=0 unacked=0
+0:1:19.570312643 DEBUG (1): node=1   fd=2 gen=1 CONNECTED local=1:11 remote=3:41 conn=1 tcp=ESTABLISHED unread=0 unacked=0
+==============================================================================
+=== start both transfers (overlapping progress)
+==============================================================================
+0:1:20.071289339 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] START sending 256 bytes
+0:1:20.078125153 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=31 (sent 31/256)
+0:1:20.078125153 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=31 (sent 62/256)
+0:1:20.078125153 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=31 (sent 93/256)
+0:1:20.175781393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=31 (sent 124/256)
+0:1:20.175781393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=4 PARTIAL: offset 124->128, the 27-byte suffix is retried later (sent 128/256)
+0:1:20.273437643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 128
+0:1:20.468750409 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "A1@0000 A1@" ECHO accepted=11 (rx 11, echoed 11)
+0:1:20.566406669 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "0008 A1@001" ECHO accepted=11 (rx 22, echoed 22)
+--- routing channel ON for 1.5 s (data segments forwarded via node 2) ---
+Adding Channel routing
+0:1:20.572265768 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] START sending 256 bytes
+0:1:20.622284331 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 5, next hop: 1, cost: 1
+0:1:20.664062643 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 12, next hop: 2, cost: 2
+0:1:20.664062643 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 13, next hop: 2, cost: 2
+0:1:20.664062643 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 14, next hop: 2, cost: 2
+0:1:20.664062643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=31 (sent 31/256)
+0:1:20.664062643 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 15, next hop: 2, cost: 2
+0:1:20.664062643 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 16, next hop: 2, cost: 2
+0:1:20.664062643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=31 (sent 62/256)
+0:1:20.664062643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=31 (sent 93/256)
+0:1:20.664139028 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 9, next hop: 2, cost: 2
+0:1:20.681976696 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 6, next hop: 1, cost: 1
+0:1:20.758911228 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 11, next hop: 3, cost: 1
+0:1:20.761718893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=31 (sent 124/256)
+0:1:20.761718893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=4 PARTIAL: offset 124->128, the 27-byte suffix is retried later (sent 128/256)
+0:1:20.761719159 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 10, next hop: 2, cost: 2
+0:1:20.761719159 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=9 "6 A1@0024" ECHO accepted=9 (rx 31, echoed 31)
+0:1:20.851638889 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 12, next hop: 3, cost: 1
+0:1:20.859375143 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 128
+0:1:20.870498907 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 11, next hop: 2, cost: 2
+0:1:20.904129253 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 17, next hop: 2, cost: 2
+0:1:20.920288452 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 7, next hop: 1, cost: 1
+0:1:20.957031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 128->139, the 20-byte suffix is retried later (sent 139/256)
+0:1:20.957031659 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 12, next hop: 2, cost: 2
+0:1:20.957031659 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 " A1@0032 A1" ECHO accepted=11 (rx 42, echoed 42)
+0:1:21.031738686 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 8, next hop: 1, cost: 1
+0:1:21.054687653 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 139
+0:1:21.064422715 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 13, next hop: 3, cost: 1
+0:1:21.151413227 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 18, next hop: 2, cost: 2
+0:1:21.152343893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=7/256 "A1@0000"
+0:1:21.152343893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=11/256 " A1@"
+0:1:21.157516591 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 14, next hop: 3, cost: 1
+0:1:21.280762101 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 9, next hop: 1, cost: 1
+0:1:21.296753199 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 13, next hop: 2, cost: 2
+0:1:21.332473865 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 15, next hop: 3, cost: 1
+0:1:21.347656659 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 14, next hop: 2, cost: 2
+0:1:21.347656659 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=2 "@0" ECHO accepted=2 (rx 44, echoed 44)
+0:1:21.419189704 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 15, next hop: 2, cost: 2
+0:1:21.429367319 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 19, next hop: 2, cost: 2
+0:1:21.445312643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 139->150, the 20-byte suffix is retried later (sent 150/256)
+0:1:21.445312909 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 16, next hop: 2, cost: 2
+0:1:21.445312909 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "A2@0000 A2@" ECHO accepted=11 (rx 11, echoed 11)
+0:1:21.453384488 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 16, next hop: 3, cost: 1
+0:1:21.504333740 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 20, next hop: 2, cost: 2
+0:1:21.534515747 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 10, next hop: 1, cost: 1
+0:1:21.542968923 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 150
+0:1:21.542968923 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=18/256 "0008 A1"
+0:1:21.542968923 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=22/256 "@001"
+0:1:21.548370483 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 17, next hop: 3, cost: 1
+0:1:21.561737306 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 17, next hop: 2, cost: 2
+0:1:21.639846885 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 18, next hop: 3, cost: 1
+0:1:21.640625409 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 18, next hop: 2, cost: 2
+0:1:21.640625409 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "0008 A2@001" ECHO accepted=11 (rx 22, echoed 22)
+0:1:21.742523571 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 11, next hop: 1, cost: 1
+0:1:21.762924422 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 19, next hop: 2, cost: 2
+0:1:21.775192520 DEBUG (1): Routing Packet - src: 1, dest: 3, seq: 21, next hop: 2, cost: 2
+0:1:21.786010862 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 19, next hop: 3, cost: 1
+0:1:21.835937643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=9 PARTIAL: offset 150->159, the 22-byte suffix is retried later (sent 159/256)
+0:1:21.835937909 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 20, next hop: 2, cost: 2
+0:1:21.835937909 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=9 "6 A2@0024" ECHO accepted=9 (rx 31, echoed 31)
+0:1:21.933593893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 159
+0:1:21.939468491 DEBUG (2): Routing Packet - src: 1, dest: 3, seq: 20, next hop: 3, cost: 1
+0:1:21.952301294 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 21, next hop: 2, cost: 2
+0:1:21.996429798 DEBUG (2): Routing Packet - src: 3, dest: 1, seq: 12, next hop: 1, cost: 1
+0:1:22.031250419 DEBUG (3): Routing Packet - src: 3, dest: 1, seq: 22, next hop: 2, cost: 2
+0:1:22.031250419 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 " A2@0032 A2" ECHO accepted=11 (rx 42, echoed 42)
+--- routing channel OFF ---
+0:1:22.128906659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=2 "@0" ECHO accepted=2 (rx 44, echoed 44)
+0:1:22.324218893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=29/256 "6 A1@00"
+0:1:22.324218893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=2 echo=31/256 "24"
+0:1:22.519531669 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "040 A1@0048" ECHO accepted=11 (rx 55, echoed 55)
+0:1:22.812500143 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 159->170, the 20-byte suffix is retried later (sent 170/256)
+0:1:22.910156393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 170
+0:1:23.007812919 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 " A1@0056 A1" ECHO accepted=11 (rx 66, echoed 66)
+0:1:23.300781393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=38/256 " A1@003"
+0:1:23.300781393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=42/256 "2 A1"
+0:1:23.398437643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=2 PARTIAL: offset 170->172, the 29-byte suffix is retried later (sent 172/256)
+0:1:23.398437643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=2 echo=44/256 "@0"
+0:1:23.496093903 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 172
+0:1:23.496094169 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=9 "@0064 A1@" ECHO accepted=9 (rx 75, echoed 75)
+0:1:23.789062643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 128->139, the 20-byte suffix is retried later (sent 139/256)
+0:1:23.886718893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 139
+0:1:23.984375153 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=11/256 "A2@0000 A2@"
+0:1:24.179687643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 139->150, the 20-byte suffix is retried later (sent 150/256)
+0:1:24.179687643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=22/256 "0008 A2@001"
+0:1:24.277343893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 150
+0:1:24.375000143 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=9 PARTIAL: offset 150->159, the 22-byte suffix is retried later (sent 159/256)
+0:1:24.472656403 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 159
+0:1:24.472656659 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:24.472656659 DEBUG (3): conn=1 resending from seq 501
+0:1:24.570312643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=9 echo=31/256 "6 A2@0024"
+0:1:24.667968893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 159->170, the 20-byte suffix is retried later (sent 170/256)
+0:1:24.667968893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=42/256 " A2@0032 A2"
+0:1:24.765625143 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 170
+0:1:24.863281393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=2 PARTIAL: offset 170->172, the 29-byte suffix is retried later (sent 172/256)
+0:1:24.960937653 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 172
+0:1:25.449218903 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=2 echo=44/256 "@0"
+0:1:25.676422345 DEBUG (3): conn=0 DATA seq=187 but expected 176: discarding (duplicate or out of order)
+0:1:25.839843893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 172->183, the 20-byte suffix is retried later (sent 183/256)
+0:1:25.937500153 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 183
+0:1:26.132812643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=51/256 "040 A1@"
+0:1:26.132812643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=55/256 "0048"
+0:1:26.132812909 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "040 A2@0048" ECHO accepted=11 (rx 55, echoed 55)
+0:1:26.425781403 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 183->194, the 20-byte suffix is retried later (sent 194/256)
+0:1:26.523437643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 194
+0:1:26.816406659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 " A2@0056 A2" ECHO accepted=11 (rx 66, echoed 66)
+0:1:27.011718893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=62/256 " A1@005"
+0:1:27.011718893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=66/256 "6 A1"
+0:1:27.207031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=9 PARTIAL: offset 194->203, the 22-byte suffix is retried later (sent 203/256)
+0:1:27.304687643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 203
+0:1:27.304687643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=73/256 "@0064 A"
+0:1:27.304687643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=2 echo=75/256 "1@"
+0:1:27.468323003 DEBUG (1): conn=1 DATA seq=501 but expected 545: discarding (duplicate or out of order)
+0:1:27.890228520 DEBUG (1): conn=1 DATA seq=512 but expected 545: discarding (duplicate or out of order)
+0:1:27.890625143 DEBUG (1): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:27.890625143 DEBUG (1): conn=1 resending from seq 145
+0:1:27.890625419 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=9 "@0064 A2@" ECHO accepted=9 (rx 75, echoed 75)
+0:1:28.004272688 DEBUG (1): conn=1 DATA seq=523 but expected 545: discarding (duplicate or out of order)
+0:1:28.199463147 DEBUG (1): conn=1 DATA seq=534 but expected 545: discarding (duplicate or out of order)
+0:1:28.476562909 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "0072 A2@008" ECHO accepted=11 (rx 86, echoed 86)
+0:1:28.867187909 DEBUG (3): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:28.867187909 DEBUG (3): conn=0 resending from seq 545
+0:1:28.988022081 DEBUG (3): conn=0 DATA seq=189 but expected 176: discarding (duplicate or out of order)
+0:1:29.160156393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 172->183, the 20-byte suffix is retried later (sent 183/256)
+0:1:29.257812643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 183
+0:1:29.507263433 DEBUG (3): conn=0 DATA seq=200 but expected 176: discarding (duplicate or out of order)
+0:1:29.746093893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=55/256 "040 A2@0048"
+0:1:29.843750153 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 183->194, the 20-byte suffix is retried later (sent 194/256)
+0:1:29.941406393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 194
+0:1:30.087890768 DEBUG (1): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:30.087890768 DEBUG (1): conn=0 resending from seq 176
+0:1:30.106979590 DEBUG (3): conn=0 DATA seq=211 but expected 176: discarding (duplicate or out of order)
+0:1:30.527343893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=66/256 " A2@0056 A2"
+0:1:30.625000143 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=9 PARTIAL: offset 194->203, the 22-byte suffix is retried later (sent 203/256)
+0:1:30.708740488 DEBUG (3): conn=1 DATA seq=145 but expected 187: discarding (duplicate or out of order)
+0:1:30.722656393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 203
+0:1:30.918823506 DEBUG (3): conn=1 DATA seq=156 but expected 187: discarding (duplicate or out of order)
+0:1:31.159271463 DEBUG (3): conn=1 DATA seq=167 but expected 187: discarding (duplicate or out of order)
+0:1:31.210937643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=9 echo=75/256 "@0064 A2@"
+0:1:31.307739492 DEBUG (3): conn=1 DATA seq=178 but expected 187: discarding (duplicate or out of order)
+0:1:31.552734784 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:31.552734784 DEBUG (3): conn=1 resending from seq 545
+0:1:31.601562643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 203->214, the 20-byte suffix is retried later (sent 214/256)
+0:1:31.699218893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 214
+0:1:31.873245507 DEBUG (1): conn=0 DATA seq=545 but expected 576: discarding (duplicate or out of order)
+0:1:32.027618664 DEBUG (1): conn=0 DATA seq=556 but expected 576: discarding (duplicate or out of order)
+0:1:32.044067640 DEBUG (1): conn=0 DATA seq=567 but expected 576: discarding (duplicate or out of order)
+0:1:32.431808717 DEBUG (3): conn=1 DATA seq=200 but expected 187: discarding (duplicate or out of order)
+0:1:32.773437919 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "0072 A1@008" ECHO accepted=11 (rx 86, echoed 86)
+0:1:32.871094159 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "0 A1@0088 A" ECHO accepted=11 (rx 97, echoed 97)
+0:1:32.968750409 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "1@0096 A1@0" ECHO accepted=11 (rx 108, echoed 108)
+0:1:33.017578268 DEBUG (1): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:33.017578268 DEBUG (1): conn=0 resending from seq 176
+0:1:33.164062909 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "104 A1@0112" ECHO accepted=11 (rx 119, echoed 119)
+0:1:33.280914543 DEBUG (3): conn=1 DATA seq=211 but expected 187: discarding (duplicate or out of order)
+0:1:34.462112666 DEBUG (3): conn=1 DATA seq=220 but expected 187: discarding (duplicate or out of order)
+0:1:34.482422018 DEBUG (1): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:34.482422018 DEBUG (1): conn=1 resending from seq 187
+0:1:34.515259060 DEBUG (1): conn=1 DATA seq=545 but expected 576: discarding (duplicate or out of order)
+0:1:34.711288685 DEBUG (1): conn=1 DATA seq=556 but expected 576: discarding (duplicate or out of order)
+0:1:34.866302742 DEBUG (1): conn=1 DATA seq=567 but expected 576: discarding (duplicate or out of order)
+0:1:34.986328400 DEBUG (1): conn=1 DATA seq=578 but expected 576: discarding (duplicate or out of order)
+0:1:35.312500143 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 203->214, the 20-byte suffix is retried later (sent 214/256)
+0:1:35.410156393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 214
+0:1:35.507812643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=82/256 "0072 A1"
+0:1:35.507812643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=86/256 "@008"
+0:1:35.703125153 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 214->225, the 20-byte suffix is retried later (sent 225/256)
+0:1:35.703125409 DEBUG (3): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:35.703125409 DEBUG (3): conn=0 resending from seq 576
+0:1:35.800781393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 225
+0:1:35.996093893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=93/256 "0 A1@00"
+0:1:35.996093893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=97/256 "88 A"
+0:1:36.178009278 DEBUG (3): conn=0 DATA seq=187 but expected 220: discarding (duplicate or out of order)
+0:1:36.289062643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 225->236, the 20-byte suffix is retried later (sent 236/256)
+0:1:36.386718893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=20 -> WOULD_BLOCK (send buffer full), offset stays 236
+0:1:36.476990018 DEBUG (3): conn=0 DATA seq=198 but expected 220: discarding (duplicate or out of order)
+0:1:36.582031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=104/256 "1@0096 "
+0:1:36.582031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=108/256 "A1@0"
+0:1:36.679687653 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=20 accepted=11 PARTIAL: offset 236->247, the 9-byte suffix is retried later (sent 247/256)
+0:1:36.777343893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=9 -> WOULD_BLOCK (send buffer full), offset stays 247
+0:1:37.167969159 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:37.167969159 DEBUG (3): conn=1 resending from seq 576
+0:1:37.167969169 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "0 A2@0088 A" ECHO accepted=11 (rx 97, echoed 97)
+0:1:37.363281659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "2@0096 A2@0" ECHO accepted=11 (rx 108, echoed 108)
+0:1:37.412109518 DEBUG (1): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:37.412109518 DEBUG (1): conn=1 resending from seq 187
+0:1:37.558594159 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "104 A2@0112" ECHO accepted=11 (rx 119, echoed 119)
+0:1:37.753906659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 " A2@0120 A2" ECHO accepted=11 (rx 130, echoed 130)
+0:1:38.339844159 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 " A1@0120 A1" ECHO accepted=11 (rx 130, echoed 130)
+0:1:38.422546640 DEBUG (1): conn=0 DATA seq=576 but expected 609: discarding (duplicate or out of order)
+0:1:38.632812919 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "@0128 A1@01" ECHO accepted=11 (rx 141, echoed 141)
+0:1:38.684814709 DEBUG (1): conn=0 DATA seq=587 but expected 609: discarding (duplicate or out of order)
+0:1:38.869400298 DEBUG (1): conn=0 DATA seq=598 but expected 609: discarding (duplicate or out of order)
+0:1:39.023437909 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "36 A1@0144 " ECHO accepted=11 (rx 152, echoed 152)
+0:1:39.121093903 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=115/256 "104 A1@"
+0:1:39.121093903 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=119/256 "0112"
+0:1:39.609375143 DEBUG (1): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:39.609375143 DEBUG (1): conn=0 resending from seq 220
+0:1:39.707031393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 214->225, the 20-byte suffix is retried later (sent 225/256)
+0:1:39.804687643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 -> WOULD_BLOCK (send buffer full), offset stays 225
+0:1:39.902343893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=86/256 "0072 A2@008"
+0:1:40.052124256 DEBUG (3): conn=1 DATA seq=187 but expected 231: discarding (duplicate or out of order)
+0:1:40.097656659 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:40.097656659 DEBUG (3): conn=1 resending from seq 576
+0:1:40.195312643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=97/256 "0 A2@0088 A"
+0:1:40.260254167 DEBUG (3): conn=1 DATA seq=198 but expected 231: discarding (duplicate or out of order)
+0:1:40.585937653 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=31 accepted=11 PARTIAL: offset 225->236, the 20-byte suffix is retried later (sent 236/256)
+0:1:40.585937653 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=108/256 "2@0096 A2@0"
+0:1:40.683593893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=20 -> WOULD_BLOCK (send buffer full), offset stays 236
+0:1:40.878906413 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=20 accepted=11 PARTIAL: offset 236->247, the 9-byte suffix is retried later (sent 247/256)
+0:1:40.976562643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=9 -> WOULD_BLOCK (send buffer full), offset stays 247
+0:1:41.074218903 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=119/256 "104 A2@0112"
+0:1:41.367187643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] WRITE requested=9 accepted=9 (sent 256/256)
+0:1:41.367187643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] all 256 bytes accepted by the socket (delivery is proven only by the echo)
+0:1:41.757812643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] WRITE requested=9 accepted=9 (sent 256/256)
+0:1:41.757812643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] all 256 bytes accepted by the socket (delivery is proven only by the echo)
+0:1:42.050781403 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=126/256 " A1@012"
+0:1:42.050781403 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=130/256 "0 A1"
+0:1:42.539062909 DEBUG (3): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:42.539062909 DEBUG (3): conn=0 resending from seq 609
+0:1:42.832031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=137/256 "@0128 A"
+0:1:42.832031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=141/256 "1@01"
+0:1:43.027344159 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:43.027344159 DEBUG (3): conn=1 resending from seq 576
+0:1:43.300171143 DEBUG (3): conn=0 DATA seq=220 but expected 253: discarding (duplicate or out of order)
+0:1:43.440963994 DEBUG (3): conn=0 DATA seq=231 but expected 253: discarding (duplicate or out of order)
+0:1:43.613281393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=148/256 "36 A1@0"
+0:1:43.613281393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=152/256 "144 "
+0:1:43.752517960 DEBUG (3): conn=0 DATA seq=242 but expected 253: discarding (duplicate or out of order)
+0:1:43.906250409 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "A1@0152 A1@" ECHO accepted=11 (rx 163, echoed 163)
+0:1:44.248047018 DEBUG (1): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:44.248047018 DEBUG (1): conn=1 resending from seq 231
+0:1:44.394531659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "@0128 A2@01" ECHO accepted=11 (rx 141, echoed 141)
+0:1:44.638366924 DEBUG (1): conn=1 DATA seq=609 but expected 620: discarding (duplicate or out of order)
+0:1:44.914505231 DEBUG (3): conn=1 DATA seq=264 but expected 242: discarding (duplicate or out of order)
+0:1:45.078125409 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "0160 A1@016" ECHO accepted=11 (rx 174, echoed 174)
+0:1:45.468750143 DEBUG (1): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:45.468750143 DEBUG (1): conn=0 resending from seq 253
+0:1:45.468750419 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "8 A1@0176 A" ECHO accepted=11 (rx 185, echoed 185)
+0:1:45.511825807 DEBUG (1): conn=0 DATA seq=609 but expected 653: discarding (duplicate or out of order)
+0:1:45.566406659 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "1@0184 A1@0" ECHO accepted=11 (rx 196, echoed 196)
+0:1:45.998047127 DEBUG (1): conn=0 DATA seq=620 but expected 653: discarding (duplicate or out of order)
+0:1:46.075134501 DEBUG (1): conn=0 DATA seq=631 but expected 653: discarding (duplicate or out of order)
+0:1:46.203140533 DEBUG (1): conn=0 DATA seq=642 but expected 653: discarding (duplicate or out of order)
+0:1:46.324844631 DEBUG (1): conn=1 DATA seq=576 but expected 620: discarding (duplicate or out of order)
+0:1:46.691009759 DEBUG (1): conn=1 DATA seq=587 but expected 620: discarding (duplicate or out of order)
+0:1:46.924682858 DEBUG (1): conn=1 DATA seq=598 but expected 620: discarding (duplicate or out of order)
+0:1:47.103149657 DEBUG (1): conn=1 DATA seq=609 but expected 620: discarding (duplicate or out of order)
+0:1:47.177734518 DEBUG (1): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:47.177734518 DEBUG (1): conn=1 resending from seq 231
+0:1:47.410766844 DEBUG (3): conn=1 DATA seq=231 but expected 242: discarding (duplicate or out of order)
+0:1:47.519531659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=19 "36 A2@0144 A2@0152 " ECHO accepted=19 (rx 160, echoed 160)
+0:1:47.519531659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=3 "A2@" ECHO accepted=3 (rx 163, echoed 163)
+0:1:47.812500143 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=130/256 " A2@0120 A2"
+0:1:47.910156403 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=141/256 "@0128 A2@01"
+0:1:47.910156659 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:47.910156659 DEBUG (3): conn=1 resending from seq 620
+0:1:48.017166392 DEBUG (3): conn=0 DATA seq=253 but expected 297: discarding (duplicate or out of order)
+0:1:48.217865236 DEBUG (3): conn=0 DATA seq=264 but expected 297: discarding (duplicate or out of order)
+0:1:48.308166764 DEBUG (1): conn=0 DATA seq=664 but expected 653: discarding (duplicate or out of order)
+0:1:48.329574817 DEBUG (1): conn=0 DATA seq=675 but expected 653: discarding (duplicate or out of order)
+0:1:49.619141034 DEBUG (3): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:49.619141034 DEBUG (3): conn=0 resending from seq 653
+0:1:49.777832280 DEBUG (3): conn=1 DATA seq=231 but expected 264: discarding (duplicate or out of order)
+0:1:50.060592914 DEBUG (3): conn=1 DATA seq=242 but expected 264: discarding (duplicate or out of order)
+0:1:50.558426151 DEBUG (3): conn=1 DATA seq=253 but expected 264: discarding (duplicate or out of order)
+0:1:50.742187643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=152/256 "36 A2@0144 "
+0:1:50.742187909 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "0160 A2@016" ECHO accepted=11 (rx 174, echoed 174)
+0:1:50.839843903 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=8 echo=160/256 "A2@0152 "
+0:1:50.839844159 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:50.839844159 DEBUG (3): conn=1 resending from seq 620
+0:1:51.035156659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "8 A2@0176 A" ECHO accepted=11 (rx 185, echoed 185)
+0:1:51.230468893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=3 echo=163/256 "A2@"
+0:1:51.245224245 DEBUG (1): conn=1 DATA seq=620 but expected 664: discarding (duplicate or out of order)
+0:1:51.328125143 DEBUG (1): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:51.328125143 DEBUG (1): conn=0 resending from seq 297
+0:1:51.574676763 DEBUG (1): conn=1 DATA seq=631 but expected 664: discarding (duplicate or out of order)
+0:1:51.827347035 DEBUG (1): conn=1 DATA seq=642 but expected 664: discarding (duplicate or out of order)
+0:1:51.885742451 DEBUG (3): conn=0 DATA seq=308 but expected 297: discarding (duplicate or out of order)
+0:1:52.207031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=159/256 "A1@0152"
+0:1:52.207031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=163/256 " A1@"
+0:1:52.304687653 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=170/256 "0160 A1"
+0:1:52.304687653 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=174/256 "@016"
+0:1:52.500000143 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=181/256 "8 A1@01"
+0:1:52.500000143 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=185/256 "76 A"
+0:1:52.548828534 DEBUG (3): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:52.548828534 DEBUG (3): conn=0 resending from seq 653
+0:1:52.597656393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=192/256 "1@0184 "
+0:1:52.597656393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=196/256 "A1@0"
+0:1:52.695312909 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "2@0184 A2@0" ECHO accepted=11 (rx 196, echoed 196)
+0:1:52.988281659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "192 A2@0200" ECHO accepted=11 (rx 207, echoed 207)
+0:1:53.628006204 DEBUG (1): conn=1 DATA seq=620 but expected 664: discarding (duplicate or out of order)
+0:1:53.793854001 DEBUG (1): conn=1 DATA seq=631 but expected 664: discarding (duplicate or out of order)
+0:1:54.257812643 DEBUG (1): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:54.257812643 DEBUG (1): conn=0 resending from seq 297
+0:1:54.302887225 DEBUG (1): conn=1 DATA seq=653 but expected 664: discarding (duplicate or out of order)
+0:1:54.746094169 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "192 A1@0200" ECHO accepted=11 (rx 207, echoed 207)
+0:1:54.941406393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=174/256 "0160 A2@016"
+0:1:54.941406659 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 " A1@0208 A1" ECHO accepted=11 (rx 218, echoed 218)
+0:1:54.942901877 DEBUG (3): conn=0 DATA seq=330 but expected 319: discarding (duplicate or out of order)
+0:1:55.169433854 DEBUG (1): conn=0 DATA seq=653 but expected 697: discarding (duplicate or out of order)
+0:1:55.218963851 DEBUG (1): conn=0 DATA seq=664 but expected 697: discarding (duplicate or out of order)
+0:1:55.483948020 DEBUG (1): conn=0 DATA seq=686 but expected 697: discarding (duplicate or out of order)
+0:1:56.015625409 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 " A2@0208 A2" ECHO accepted=11 (rx 218, echoed 218)
+0:1:56.305374388 DEBUG (1): conn=1 DATA seq=697 but expected 675: discarding (duplicate or out of order)
+0:1:56.593994374 DEBUG (1): conn=1 DATA seq=705 but expected 675: discarding (duplicate or out of order)
+0:1:56.683746600 DEBUG (3): conn=0 DATA seq=297 but expected 319: discarding (duplicate or out of order)
+0:1:56.921905752 DEBUG (3): conn=0 DATA seq=330 but expected 319: discarding (duplicate or out of order)
+0:1:57.187500143 DEBUG (1): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:57.187500143 DEBUG (1): conn=0 resending from seq 297
+0:1:57.187500409 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:1:57.187500409 DEBUG (3): conn=1 resending from seq 664
+0:1:57.187500419 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "@0216 A2@02" ECHO accepted=11 (rx 229, echoed 229)
+0:1:58.261718893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=203/256 "192 A1@"
+0:1:58.261718893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=207/256 "0200"
+0:1:58.457031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=214/256 " A1@020"
+0:1:58.457031393 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=218/256 "8 A1"
+0:1:58.652344159 DEBUG (3): conn=0 TIMEOUT #1 in ESTABLISHED
+0:1:58.652344159 DEBUG (3): conn=0 resending from seq 697
+0:1:58.847656659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "24 A2@0232 " ECHO accepted=11 (rx 240, echoed 240)
+0:1:59.238281659 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=11 "A2@0240 A2@" ECHO accepted=11 (rx 251, echoed 251)
+0:2:0.172165167 DEBUG (1): conn=1 DATA seq=664 but expected 675: discarding (duplicate or out of order)
+0:2:0.207382441 DEBUG (3): conn=0 DATA seq=297 but expected 319: discarding (duplicate or out of order)
+0:2:0.214843893 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=185/256 "8 A2@0176 A"
+0:2:0.318237552 DEBUG (3): conn=0 DATA seq=308 but expected 319: discarding (duplicate or out of order)
+0:2:0.507812643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=196/256 "2@0184 A2@0"
+0:2:0.605468893 DEBUG (1): conn=0 TIMEOUT #1 in ESTABLISHED
+0:2:0.605468893 DEBUG (1): conn=0 resending from seq 319
+0:2:0.605469169 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "@0216 A1@02" ECHO accepted=11 (rx 229, echoed 229)
+0:2:0.849609784 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:2:0.849609784 DEBUG (3): conn=1 resending from seq 675
+0:2:0.898437643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=207/256 "192 A2@0200"
+0:2:1.093750419 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "24 A1@0232 " ECHO accepted=11 (rx 240, echoed 240)
+0:2:1.191406393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=218/256 " A2@0208 A2"
+0:2:1.191406659 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=11 "A1@0240 A1@" ECHO accepted=11 (rx 251, echoed 251)
+0:2:1.484375409 DEBUG (3): node=3 fd=2 [3:41<-1:10] RECV count=5 "0248\n" ECHO accepted=5 (rx 256, echoed 256)
+0:2:1.484375409 DEBUG (3): node=3 fd=2 [3:41<-1:10] MESSAGE 1 complete: 256 bytes including its newline
+0:2:1.582031659 DEBUG (3): conn=0 TIMEOUT #1 in ESTABLISHED
+0:2:1.582031659 DEBUG (3): conn=0 resending from seq 697
+0:2:1.912536848 DEBUG (1): conn=0 DATA seq=708 but expected 719: discarding (duplicate or out of order)
+0:2:2.070312919 DEBUG (3): node=3 fd=3 [3:41<-1:11] RECV count=5 "0248\n" ECHO accepted=5 (rx 256, echoed 256)
+0:2:2.070312919 DEBUG (3): node=3 fd=3 [3:41<-1:11] MESSAGE 1 complete: 256 bytes including its newline
+0:2:3.065780907 DEBUG (3): conn=0 DATA seq=319 but expected 357: discarding (duplicate or out of order)
+0:2:3.440796120 DEBUG (3): conn=0 DATA seq=330 but expected 357: discarding (duplicate or out of order)
+0:2:3.535156403 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=225/256 "@0216 A"
+0:2:3.535156403 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=4 echo=229/256 "1@02"
+0:2:3.781982681 DEBUG (1): conn=1 DATA seq=675 but expected 719: discarding (duplicate or out of order)
+0:2:3.873504899 DEBUG (3): conn=0 DATA seq=341 but expected 357: discarding (duplicate or out of order)
+0:2:3.918762460 DEBUG (3): conn=0 DATA seq=352 but expected 357: discarding (duplicate or out of order)
+0:2:4.270859003 DEBUG (1): conn=1 DATA seq=686 but expected 719: discarding (duplicate or out of order)
+0:2:4.442978131 DEBUG (1): conn=1 DATA seq=697 but expected 719: discarding (duplicate or out of order)
+0:2:4.528412111 DEBUG (1): conn=1 DATA seq=708 but expected 719: discarding (duplicate or out of order)
+0:2:4.894516260 DEBUG (1): conn=0 DATA seq=697 but expected 730: discarding (duplicate or out of order)
+0:2:4.976715339 DEBUG (1): conn=0 DATA seq=708 but expected 730: discarding (duplicate or out of order)
+0:2:5.101043945 DEBUG (1): conn=0 DATA seq=719 but expected 730: discarding (duplicate or out of order)
+0:2:5.195312643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=236/256 "24 A1@0"
+0:2:5.195312643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=243/256 "232 A1@"
+0:2:5.195312643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=7 echo=250/256 "0240 A1"
+0:2:5.244140768 DEBUG (1): conn=1 TIMEOUT #1 in ESTABLISHED
+0:2:5.244140768 DEBUG (1): conn=1 resending from seq 352
+0:2:5.292968893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=1 echo=251/256 "@"
+0:2:5.585937643 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=229/256 "@0216 A2@02"
+0:2:5.878906393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=240/256 "24 A2@0232 "
+0:2:6.855468893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ count=5 echo=256/256 "0248\n"
+0:2:6.855468893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] ECHO_OK bytes=256 (message 1: content, order and count verified)
+0:2:6.855468893 DEBUG (1): conn=0 close requested: FIN after queued data is ACKed
+0:2:6.855468893 DEBUG (1): conn=0 1:10->3:41 ESTABLISHED -> FIN_WAIT_1
+0:2:6.855468893 DEBUG (1): node=1 fd=1 [1:10<->3:41] CLOSE started: queued bytes first, then FIN; fd valid until closeDone
+0:2:6.855468893 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] CLOSE -> INPROGRESS; write after close -> EINVAL (refused)
+0:2:7.441406659 DEBUG (3): conn=1 TIMEOUT #1 in ESTABLISHED
+0:2:7.441406659 DEBUG (3): conn=1 resending from seq 719
+0:2:7.929687653 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=11 echo=251/256 "A2@0240 A2@"
+0:2:8.125000143 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ count=5 echo=256/256 "0248\n"
+0:2:8.125000143 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] ECHO_OK bytes=256 (message 1: content, order and count verified)
+0:2:8.125000143 DEBUG (1): conn=1 close requested: FIN after queued data is ACKed
+0:2:8.125000143 DEBUG (1): conn=1 1:11->3:41 ESTABLISHED -> FIN_WAIT_1
+0:2:8.125000143 DEBUG (1): node=1 fd=2 [1:11<->3:41] CLOSE started: queued bytes first, then FIN; fd valid until closeDone
+0:2:8.125000143 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] CLOSE -> INPROGRESS; write after close -> EINVAL (refused)
+0:2:8.833847287 DEBUG (3): conn=1 DATA seq=352 but expected 357: discarding (duplicate or out of order)
+0:2:9.676330809 DEBUG (3): conn=0 peer closed its direction, 0 unread bytes before EOF
+0:2:9.676330809 DEBUG (3): conn=0 3:41->1:10 ESTABLISHED -> CLOSE_WAIT
+0:2:9.687500409 DEBUG (3): node=3 fd=2 [3:41<->1:10] EOF (peer closed, all bytes consumed)
+0:2:9.687500409 DEBUG (3): node=3 fd=2 [3:41<-1:10] READ -> EOF (client closed after 256 bytes)
+0:2:9.687500409 DEBUG (3): conn=0 close requested: FIN after queued data is ACKed
+0:2:9.687500409 DEBUG (3): conn=0 3:41->1:10 CLOSE_WAIT -> LAST_ACK
+0:2:9.687500409 DEBUG (3): node=3 fd=2 [3:41<->1:10] CLOSE started: queued bytes first, then FIN; fd valid until closeDone
+0:2:9.687500409 DEBUG (3): node=3 fd=2 [3:41<-1:10] CLOSE after EOF -> INPROGRESS
+0:2:9.882812643 DEBUG (1): conn=0 TIMEOUT #1 in FIN_WAIT_1
+0:2:9.889480849 DEBUG (1): conn=1 DATA seq=719 but expected 757: discarding (duplicate or out of order)
+0:2:10.127380603 DEBUG (1): conn=1 DATA seq=730 but expected 757: discarding (duplicate or out of order)
+0:2:10.511734278 DEBUG (1): conn=1 DATA seq=741 but expected 757: discarding (duplicate or out of order)
+0:2:10.616607938 DEBUG (1): conn=1 DATA seq=752 but expected 757: discarding (duplicate or out of order)
+0:2:10.833496326 DEBUG (3): conn=1 peer closed its direction, 0 unread bytes before EOF
+0:2:10.833496326 DEBUG (3): conn=1 3:41->1:11 ESTABLISHED -> CLOSE_WAIT
+0:2:10.859375419 DEBUG (3): node=3 fd=3 [3:41<->1:11] EOF (peer closed, all bytes consumed)
+0:2:10.859375419 DEBUG (3): node=3 fd=3 [3:41<-1:11] READ -> EOF (client closed after 256 bytes)
+0:2:10.859375419 DEBUG (3): conn=1 close requested: FIN after queued data is ACKed
+0:2:10.859375419 DEBUG (3): conn=1 3:41->1:11 CLOSE_WAIT -> LAST_ACK
+0:2:10.859375419 DEBUG (3): node=3 fd=3 [3:41<->1:11] CLOSE started: queued bytes first, then FIN; fd valid until closeDone
+0:2:10.859375419 DEBUG (3): node=3 fd=3 [3:41<-1:11] CLOSE after EOF -> INPROGRESS
+0:2:10.971557858 DEBUG (1): conn=0 1:10->3:41 FIN_WAIT_1 -> FIN_WAIT_2
+0:2:10.988434100 DEBUG (1): conn=0 1:10->3:41 FIN_WAIT_2 -> TIME_WAIT
+0:2:11.054687643 DEBUG (1): node=1 fd=1 [1:10<->3:41] EOF (peer closed, all bytes consumed)
+0:2:11.054687643 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] READ -> EOF (server closed after the full echo)
+0:2:11.103515768 DEBUG (1): conn=1 TIMEOUT #1 in FIN_WAIT_1
+0:2:11.258743550 DEBUG (3): conn=0 FIN seq=357 not new (expected 358), re-ACKing
+0:2:11.939117697 DEBUG (1): conn=1 1:11->3:41 FIN_WAIT_1 -> FIN_WAIT_2
+0:2:12.041321028 DEBUG (1): conn=1 1:11->3:41 FIN_WAIT_2 -> TIME_WAIT
+0:2:12.069183574 DEBUG (3): conn=0 closed cleanly, releasing record
+0:2:12.069183574 DEBUG (3): conn=0 3:41->1:10 LAST_ACK -> CLOSED
+0:2:12.069183574 DEBUG (3): node=3 fd=2 [3:41<->1:10] CLOSED gracefully, descriptor freed
+0:2:12.069183574 DEBUG (3): node=3 fd=2 [3:41<-1:10] SUMMARY received=256 echoed=256 lines=1 partialEchoWrites=0 close=OK -> OK
+0:2:12.128906393 DEBUG (1): node=1 fd=2 [1:11<->3:41] EOF (peer closed, all bytes consumed)
+0:2:12.128906393 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] READ -> EOF (server closed after the full echo)
+0:2:12.177246314 DEBUG (3): conn=1 FIN seq=357 not new (expected 358), re-ACKing
+0:2:12.555175968 DEBUG (3): conn=1 closed cleanly, releasing record
+0:2:12.555175968 DEBUG (3): conn=1 3:41->1:11 LAST_ACK -> CLOSED
+0:2:12.555175968 DEBUG (3): node=3 fd=3 [3:41<->1:11] CLOSED gracefully, descriptor freed
+0:2:12.555175968 DEBUG (3): node=3 fd=3 [3:41<-1:11] SUMMARY received=256 echoed=256 lines=1 partialEchoWrites=0 close=OK -> OK
+0:2:22.822265768 DEBUG (1): conn=0 closed cleanly, releasing record
+0:2:22.822265768 DEBUG (1): conn=0 1:10->3:41 TIME_WAIT -> CLOSED
+0:2:22.822265768 DEBUG (1): node=1 fd=1 [1:10<->3:41] CLOSED gracefully, descriptor freed
+0:2:22.822265768 DEBUG (1): node=1 fd=1 [A1 1:10->3:41] SUMMARY sent=256 echoed=256 messages=1 mismatches=0 partialWrites=13 blockedWrites=208 EOF=yes close=OK -> SUCCESS
+0:2:23.798828268 DEBUG (1): conn=1 closed cleanly, releasing record
+0:2:23.798828268 DEBUG (1): conn=1 1:11->3:41 TIME_WAIT -> CLOSED
+0:2:23.798828268 DEBUG (1): node=1 fd=2 [1:11<->3:41] CLOSED gracefully, descriptor freed
+0:2:23.798828268 DEBUG (1): node=1 fd=2 [A2 1:11->3:41] SUMMARY sent=256 echoed=256 messages=1 mismatches=0 partialWrites=13 blockedWrites=198 EOF=yes close=OK -> SUCCESS
+==============================================================================
+=== after close: descriptors released, listener still open
+==============================================================================
+0:3:52.085937643 DEBUG (3): node=3 SOCKET TABLE: 1/10 descriptors used, 4 transport records, max backlog 4
+0:3:52.085937643 DEBUG (3): node=3   fd=1 gen=1 LISTEN local=3:41 backlog=2 pending=0
+0:3:52.617187653 DEBUG (1): node=1 SOCKET TABLE: 0/10 descriptors used, 4 transport records, max backlog 4

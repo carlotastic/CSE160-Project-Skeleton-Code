@@ -1,147 +1,83 @@
-#include "../../packet.h"
 #include "../../includes/socket.h"
 
 /**
- * The Transport interface handles sockets and is a layer of abstraction
- * above TCP. This will be used by the application layer to set up TCP
- * packets. Internally the system will be handling syn/ack/data/fin
- * Transport packets.
+ * Project 4 stream-socket interface (the supplied Transport interface, with
+ * signed results so every outcome is distinguishable). Provided by SocketC,
+ * which sits on top of the Project 3 transport (TCP interface, TransportC).
  *
- * @project
- *   Transmission Control Protocol
- * @author
- *      Alex Beltran - abeltran2@ucmerced.edu
- * @date
- *   2013/11/12
+ * Result convention for every command (see includes/socket.h):
+ *   > 0  bytes transferred (read/write) or a new descriptor (socket/accept)
+ *   = 0  SOCK_OK (bind/listen/connect/close/release), or a zero-length read/write
+ *   < 0  SOCK_EWOULDBLOCK, SOCK_EOF, SOCK_EBADF, SOCK_EINVAL,
+ *        SOCK_EADDRINUSE, SOCK_ENORES, SOCK_ECONNFAIL
+ * No command ever waits: anything that cannot finish now returns
+ * SOCK_EWOULDBLOCK (retry on a later timer tick) or completes through an event.
+ *
+ * Packets never pass through this interface: IP delivers transport segments
+ * straight to TransportP, so the supplied receive(pack*) is not needed.
  */
-
 interface Transport{
-   /**
-    * Get a socket if there is one available.
-    * @Side Client/Server
-    * @return
-    *    socket_t - return a socket file descriptor which is a number
-    *    associated with a socket. If you are unable to allocated
-    *    a socket then return a NULL socket_t.
-    */
-   command socket_t socket();
+   // Allocate a descriptor (1..MAX_NUM_OF_SOCKETS). SOCK_ENORES if the table is full.
+   command sock_res_t socket();
 
-   /**
-    * Bind a socket with an address.
-    * @param
-    *    socket_t fd: file descriptor that is associated with the socket
-    *       you are binding.
-    * @param
-    *    socket_addr_t *addr: the source port and source address that
-    *       you are biding to the socket, fd.
-    * @Side Client/Server
-    * @return error_t - SUCCESS if you were able to bind this socket, FAIL
-    *       if you were unable to bind.
-    */
-   command error_t bind(socket_t fd, socket_addr_t *addr);
+   // Give a new (unbound) socket this node's address and an unused local port.
+   // SOCK_EINVAL: not this node / port outside 1..254 / socket not new.
+   // SOCK_EADDRINUSE: another socket already owns the port.
+   command sock_res_t bind(socket_t fd, socket_addr_t *addr);
 
-   /**
-    * Checks to see if there are socket connections to connect to and
-    * if there is one, connect to it.
-    * @param
-    *    socket_t fd: file descriptor that is associated with the socket
-    *       that is attempting an accept. remember, only do on listen. 
-    * @side Server
-    * @return socket_t - returns a new socket if the connection is
-    *    accepted. this socket is a copy of the server socket but with
-    *    a destination associated with the destination address and port.
-    *    if not return a null socket.
-    */
-   command socket_t accept(socket_t fd);
+   // Bound socket -> listener. backlog = most connections that may be handshaking
+   // or waiting for accept at once (1..SOCK_MAX_BACKLOG, larger values are clamped).
+   command sock_res_t listen(socket_t fd, uint8_t backlog);
 
-   /**
-    * Write to the socket from a buffer. This data will eventually be
-    * transmitted through your TCP implimentation.
-    * @param
-    *    socket_t fd: file descriptor that is associated with the socket
-    *       that is attempting a write.
-    * @param
-    *    uint8_t *buff: the buffer data that you are going to wrte from.
-    * @param
-    *    uint16_t bufflen: The amount of data that you are trying to
-    *       submit.
-    * @Side For your project, only client side. This could be both though.
-    * @return uint16_t - return the amount of data you are able to write
-    *    from the pass buffer. This may be shorter then bufflen
-    */
-   command uint16_t write(socket_t fd, uint8_t *buff, uint16_t bufflen);
+   // Return a NEW connected descriptor for the oldest completed, not-yet-accepted
+   // connection of this listener. The listener stays a listener.
+   // SOCK_EWOULDBLOCK immediately if none is ready. No packet is sent.
+   command sock_res_t accept(socket_t fd);
 
-   /**
-    * This will pass the packet so you can handle it internally. 
-    * @param
-    *    pack *package: the TCP packet that you are handling.
-    * @Side Client/Server 
-    * @return uint16_t - return SUCCESS if you are able to handle this
-    *    packet or FAIL if there are errors.
-    */
-   command error_t receive(pack* package);
+   // Start the handshake from a bound socket. SOCK_OK means "started", not
+   // "connected": connectDone() reports SOCK_OK or SOCK_ECONNFAIL later.
+   command sock_res_t connect(socket_t fd, socket_addr_t *addr);
 
-   /**
-    * Read from the socket and write this data to the buffer. This data
-    * is obtained from your TCP implimentation.
-    * @param
-    *    socket_t fd: file descriptor that is associated with the socket
-    *       that is attempting a read.
-    * @param
-    *    uint8_t *buff: the buffer that is being written.
-    * @param
-    *    uint16_t bufflen: the amount of data that can be written to the
-    *       buffer.
-    * @Side For your project, only server side. This could be both though.
-    * @return uint16_t - return the amount of data you are able to read
-    *    from the pass buffer. This may be shorter then bufflen
-    */
-   command uint16_t read(socket_t fd, uint8_t *buff, uint16_t bufflen);
+   // Copy a prefix of buff into the transport send buffer; returns its length
+   // (may be less than bufflen). The caller may reuse those bytes at once and
+   // must retry only the rest. SOCK_EWOULDBLOCK if no space at all.
+   command sock_res_t write(socket_t fd, uint8_t *buff, uint16_t bufflen);
 
-   /**
-    * Attempts a connection to an address.
-    * @param
-    *    socket_t fd: file descriptor that is associated with the socket
-    *       that you are attempting a connection with. 
-    * @param
-    *    socket_addr_t *addr: the destination address and port where
-    *       you will atempt a connection.
-    * @side Client
-    * @return socket_t - returns SUCCESS if you are able to attempt
-    *    a connection with the fd passed, else return FAIL.
-    */
-   command error_t connect(socket_t fd, socket_addr_t * addr);
+   // Copy and consume up to bufflen in-order bytes. SOCK_EWOULDBLOCK if none
+   // yet on an open connection; SOCK_EOF only after the peer closed AND every
+   // earlier byte was read.
+   command sock_res_t read(socket_t fd, uint8_t *buff, uint16_t bufflen);
 
-   /**
-    * Closes the socket.
-    * @param
-    *    socket_t fd: file descriptor that is associated with the socket
-    *       that you are closing. 
-    * @side Client/Server
-    * @return socket_t - returns SUCCESS if you are able to attempt
-    *    a closure with the fd passed, else return FAIL.
-    */
-   command error_t close(socket_t fd);
+   // Graceful close. Connected socket: returns SOCK_INPROGRESS, queued bytes
+   // are still delivered, then FIN; new writes are refused (SOCK_EINVAL) but
+   // reads keep working; the descriptor stays valid until closeDone().
+   // Listener / unconnected / failed socket: freed now, returns SOCK_OK.
+   // Closing a listener never touches its accepted sockets.
+   command sock_res_t close(socket_t fd);
 
-   /**
-    * A hard close, which is not graceful. This portion is optional.
-    * @param
-    *    socket_t fd: file descriptor that is associated with the socket
-    *       that you are hard closing. 
-    * @side Client/Server
-    * @return socket_t - returns SUCCESS if you are able to attempt
-    *    a closure with the fd passed, else return FAIL.
-    */
-   command error_t release(socket_t fd);
+   // Hard close (optional in the spec): free the descriptor now and drop any
+   // transport record and unread data, no FIN.
+   command sock_res_t release(socket_t fd);
 
-   /**
-    * Listen to the socket and wait for a connection.
-    * @param
-    *    socket_t fd: file descriptor that is associated with the socket
-    *       that you are hard closing. 
-    * @side Server
-    * @return error_t - returns SUCCESS if you are able change the state 
-    *   to listen else FAIL.
-    */
-   command error_t listen(socket_t fd);
+   // ---- status helpers (logging / tests) ----
+   command uint8_t state(socket_t fd);        // SK_* (SK_FREE for a bad fd)
+   command uint8_t generation(socket_t fd);   // changes every time the entry is reused
+   command char* resultName(sock_res_t r);
+   command void dump();                       // print the descriptor table
+   // like getsockname/getpeername: the endpoints of an allocated socket (either pointer may be NULL)
+   command sock_res_t getAddrs(socket_t fd, socket_addr_t *local, socket_addr_t *remote);
+
+   // client: the handshake finished (SOCK_OK) or failed (SOCK_ECONNFAIL; the fd
+   // stays in SK_FAILED until the app closes it)
+   event void connectDone(socket_t fd, sock_res_t result);
+
+   // a completed connection is waiting on this listener: "try accept()"
+   event void acceptReady(socket_t listenFd);
+
+   // an open connection (not being closed) failed; the fd is now SK_FAILED
+   event void connFailed(socket_t fd);
+
+   // a close() finished; the descriptor is now FREE and invalid.
+   // result = SOCK_OK (graceful) or SOCK_ECONNFAIL (peer stopped answering)
+   event void closeDone(socket_t fd, sock_res_t result);
 }

@@ -20,7 +20,16 @@ class TestSim:
     CMD_DROP_RULE = 10
     CMD_PAUSE = 11
     CMD_RESUME = 12
-    WNDUPDATE = 128 
+    # Project 4 stream sockets
+    CMD_STREAM_SERVER = 13
+    CMD_STREAM_CLIENT = 14
+    CMD_STREAM_START = 15
+    CMD_STREAM_SEND = 16
+    CMD_STREAM_CLOSE = 17
+    CMD_SOCKET_TEST = 18
+    CMD_SOCKET_DUMP = 19
+    CMD_STREAM_STOP = 20
+    WNDUPDATE = 128
 
     # TCP flag values (same as tcp.h), for drop rules
     SYN = 1
@@ -43,6 +52,10 @@ class TestSim:
     TRANSPORT_CHANNEL="transport";
     TCP_DETAIL_CHANNEL="tcpdetail";
     CWND_CHANNEL="cwnd";
+
+    # Project 4
+    SOCKET_CHANNEL="Project4Sockets";
+    APP_CHANNEL="Project4App";
 
     # Personal Debuggin Channels for some of the additional models implemented.
     HASHMAP_CHANNEL="hashmap";
@@ -154,46 +167,67 @@ class TestSim:
     def pingTTL(self, source, dest, ttl, msg):
         self.sendCMD(self.CMD_TTL_PING, source, "{0}{1}{2}".format(chr(dest), chr(ttl), msg))
 
-    def cmdTestServer(self, serverAddress, listenPort):
-        self.sendCMD(self.CMD_TEST_SERVER, serverAddress, chr(listenPort))
+    # ---- Project 4: stream-socket echo application ----
+    # (Project 3's cmdTestServer / cmdTestClient / cmdClientClose drove the
+    # transport directly; Project 4 requires the app to use sockets, so they
+    # were replaced by the commands below.)
 
-    # at clientAddress: connect srcPort -> (serverAddress, destPort), then send transferBytes
-    def cmdTestClient(self, clientAddress, serverAddress, srcPort, destPort, transferBytes):
-        self.sendCMD(self.CMD_TEST_CLIENT, clientAddress,
-                     chr(serverAddress) + chr(srcPort) + chr(destPort) +
-                     chr(transferBytes >> 8) + chr(transferBytes & 0xFF))
+    # create, bind and listen on node:port, then echo every accepted connection.
+    # readChunk = server read() size (<= 32), backlog = most un-accepted connections.
+    def cmdStreamServer(self, node, port, readChunk=19, backlog=2):
+        self.sendCMD(self.CMD_STREAM_SERVER, node, chr(port) + chr(readChunk) + chr(backlog))
 
-    # at clientAddress: gracefully close that connection
-    def cmdClientClose(self, clientAddress, serverAddress, srcPort, destPort):
-        self.sendCMD(self.CMD_CLIENT_CLOSE, clientAddress,
-                     chr(serverAddress) + chr(srcPort) + chr(destPort))
-        
-    # ---- wrappers for the course-provided scripts (testA.py, testB.py) ----
-    # They only pass node addresses, so the rest uses documented defaults:
-    # server at node 1, well-known port 123, client port 10, 1030 bytes.
-    DEFAULT_SERVER = 1
-    DEFAULT_PORT = 123
-    DEFAULT_SRC_PORT = 10
-    DEFAULT_BYTES = 1030
+    # create + bind node:localPort, start connecting to serverNode:serverPort, and
+    # prepare a `length`-byte message tagged `tag` (2 printable chars) plus its echo checker.
+    # writeChunk / readChunk = largest write() offer / read() buffer (<= 32).
+    # hold=True keeps the connection open after the first echo (close-isolation test).
+    def cmdStreamClient(self, node, localPort, serverNode, serverPort, tag,
+                        writeChunk=31, readChunk=7, length=256, hold=False):
+        tag = (tag + "XX")[:2]
+        self.sendCMD(self.CMD_STREAM_CLIENT, node,
+                     chr(localPort) + chr(serverNode) + chr(serverPort) + tag +
+                     chr(writeChunk) + chr(readChunk) +
+                     chr(length >> 8) + chr(length & 0xFF) + chr(1 if hold else 0))
 
-    def testServer(self, serverAddress):
-        self.cmdTestServer(serverAddress, self.DEFAULT_PORT)
+    # release a prepared client: it starts sending once it is established
+    def cmdStreamStart(self, node, localPort):
+        self.sendCMD(self.CMD_STREAM_START, node, chr(localPort))
 
-    def testClient(self, clientAddress):
-        self.cmdTestClient(clientAddress, self.DEFAULT_SERVER, self.DEFAULT_SRC_PORT,
-                           self.DEFAULT_PORT, self.DEFAULT_BYTES)
-        
+    # another newline-terminated message on a held-open client (it closes after this one)
+    def cmdStreamSend(self, node, localPort, tag, length):
+        tag = (tag + "XX")[:2]
+        self.sendCMD(self.CMD_STREAM_SEND, node,
+                     chr(localPort) + tag + chr(length >> 8) + chr(length & 0xFF))
+
+    # close a held-open client
+    def cmdStreamClose(self, node, localPort):
+        self.sendCMD(self.CMD_STREAM_CLOSE, node, chr(localPort))
+
+    # pause / resume app reads on ONE accepted socket at `node`, named by its tuple
+    # (node:localPort <- remoteNode:remotePort). remoteNode=0 pauses accept() itself.
+    def cmdStreamPause(self, node, localPort, remoteNode, remotePort):
+        self.sendCMD(self.CMD_PAUSE, node, chr(localPort) + chr(remoteNode) + chr(remotePort))
+
+    def cmdStreamResume(self, node, localPort, remoteNode, remotePort):
+        self.sendCMD(self.CMD_RESUME, node, chr(localPort) + chr(remoteNode) + chr(remotePort))
+
+    # local socket API checks (invalid fd, occupied port, table exhaustion, ...)
+    def cmdSocketTest(self, node):
+        self.sendCMD(self.CMD_SOCKET_TEST, node, "t")
+
+    # print node's descriptor table
+    def cmdSocketDump(self, node):
+        self.sendCMD(self.CMD_SOCKET_DUMP, node, "d")
+
+    # close the listener on node:port (accepted sockets keep running)
+    def cmdStreamStop(self, node, port):
+        self.sendCMD(self.CMD_STREAM_STOP, node, chr(port))
+
     # TEST ONLY: at `node`, drop the next `count` forwarded TCP packets with these flags.
     # value = seq for DATA/SYN/FIN, or the ack number for a pure ACK. src = 0 means any sender.
     def setDrop(self, node, flags, value, src=0, count=1):
         self.sendCMD(self.CMD_DROP_RULE, node,
                      chr(src) + chr(flags) + chr(value >> 8) + chr(value & 0xFF) + chr(count))
-
-    def pauseConsumer(self, node):
-        self.sendCMD(self.CMD_PAUSE, node, "p")
-
-    def resumeConsumer(self, node):
-        self.sendCMD(self.CMD_RESUME, node, "r")
 
     def neighborDMP(self, destination):
         self.sendCMD(self.CMD_NEIGHBOR_DUMP, destination, "neighbor command");
@@ -204,6 +238,15 @@ class TestSim:
     def addChannel(self, channelName, out=sys.stdout):
         print 'Adding Channel', channelName;
         self.t.addChannel(channelName, out);
+
+    # TOSSIM caches each dbg() call site's outputs and only rebuilds that cache
+    # inside addChannel (sim_log_commit_change), so t.removeChannel alone has no
+    # visible effect. Adding a throw-away channel afterwards makes it take effect.
+    def removeChannel(self, channelName, out=sys.stdout):
+        self.t.removeChannel(channelName, out)
+        if not hasattr(self, '_devnull'):
+            self._devnull = open('/dev/null', 'w')
+        self.t.addChannel("__flush__", self._devnull)
 
 def main():
     s = TestSim();

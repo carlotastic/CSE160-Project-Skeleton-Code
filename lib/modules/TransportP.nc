@@ -59,27 +59,36 @@ implementation{
       return -1;
    }
 
-   int8_t findListener(uint8_t localPort){
+   // Project 4: listeners live in the socket layer (SocketP), not here, so a
+   // listener costs a small descriptor entry instead of a full record with two
+   // 128-byte buffers. Every record in conns[] is a real connection.
+
+   // a free record, without claiming it yet
+   int8_t findFree(){
       uint8_t i;
       for(i = 0; i < MAX_CONNECTIONS; i++){
-         if(conns[i].state == TCP_LISTEN && conns[i].localPort == localPort){
+         if(conns[i].state == TCP_CLOSED){
             return i;
          }
       }
       return -1;
    }
 
+   // claim a record: zero it (the caller sets its state right after)
+   void initConn(uint8_t id){
+      memset(&conns[id], 0, sizeof(tcpConn));
+      dbg(TRANSPORT_CHANNEL, "conn=%hhu allocated\n", id);
+   }
+
    int8_t allocConn(){ // allocating a connection record
-      uint8_t i;
-      for(i = 0; i < MAX_CONNECTIONS; i++){
-         if(conns[i].state == TCP_CLOSED){
-            memset(&conns[i], 0, sizeof(tcpConn));
-            dbg(TRANSPORT_CHANNEL, "conn=%hhu allocated\n", i);
-            return i;
-         }
+      int8_t id;
+      id = findFree();
+      if(id < 0){
+         dbg(TRANSPORT_CHANNEL, "Connection table full (%d records)\n", MAX_CONNECTIONS);
+         return -1;
       }
-      dbg(TRANSPORT_CHANNEL, "Connection table full\n");
-      return -1;
+      initConn(id);
+      return id;
    }
 
    // log every congestion-window change (used for the cwnd plot)
@@ -132,7 +141,7 @@ implementation{
       }
 
       flagStr(flags, fl);
-      dbg(TRANSPORT_CHANNEL, "conn=%hhu %hu:%hhu->%hu:%hhu TX %s seq=%hu ack=%hu len=%hhu wnd=%hhu\n",
+      dbg(TCP_DETAIL_CHANNEL, "conn=%hhu %hu:%hhu->%hu:%hhu TX %s seq=%hu ack=%hu len=%hhu wnd=%hhu\n",
           id, TOS_NODE_ID, c->localPort, c->remoteAddr, c->remotePort,
           fl, seq, (uint16_t) seg.ack, len, (uint8_t) seg.window);
 
@@ -164,10 +173,11 @@ implementation{
 
       if(oldState == TCP_SYN_SENT){
          signal TCP.connectDone(id, FAIL); // client never connected
-      } else if(oldState != TCP_SYN_RCVD){
-         signal TCP.closed(id, FAIL); // was connected, now broken
+      } else{
+         // was connected (or half-open in SYN_RCVD): the socket layer releases the
+         // descriptor it reserved for this record
+         signal TCP.closed(id, FAIL);
       }
-      // SYN_RCVD: a half-open server record the app never saw, nothing to report
    }
 
 
@@ -254,7 +264,7 @@ implementation{
             }
             c->sndUna = ack; // bytes before ack are confirmed: space is free
             stopTimer(id); // what we waited for arrived
-            dbg(TRANSPORT_CHANNEL, "conn=%hhu ACK %hu accepted, in flight=%hu, peer wnd=%hhu\n",
+            dbg(TCP_DETAIL_CHANNEL, "conn=%hhu ACK %hu accepted, in flight=%hu, peer wnd=%hhu\n",
                 id, ack, (uint16_t)(c->sndNxt - c->sndUna), c->peerWindow);
             if(c->sndNxt != c->sndUna){
                startTimer(id); // still something in flight
@@ -377,7 +387,7 @@ implementation{
          }
          c->rcvNxt   += seg->len;
          c->rcvCount += seg->len;
-         dbg(TRANSPORT_CHANNEL, "conn=%hhu DATA seq=%hu len=%hhu accepted, stored=%hhu\n",
+         dbg(TCP_DETAIL_CHANNEL, "conn=%hhu DATA seq=%hu len=%hhu accepted, stored=%hhu\n",
              id, (uint16_t) seg->seq, (uint8_t) seg->len, c->rcvCount);
       }
       // ALWAYS answer with the current cumulative ACK, even for discarded segments
@@ -391,6 +401,7 @@ implementation{
       c = &conns[id];
       if(seg->seq == c->rcvNxt){
          c->rcvNxt++;                                       // the FIN uses one number
+         c->finRcvd = TRUE;                                 // read() reports EOF once rcvCount is 0
          sendSegment(id, TCP_FLAG_ACK, c->sndNxt, NULL, 0);
          return TRUE;
       }
@@ -420,16 +431,26 @@ implementation{
 
    //the server side of a new connection
 
-   // a SYN reached a listening port, so make a NEW record (the listener stays LISTEN)
+   // a SYN with no existing record: make a NEW record if the socket layer has a
+   // listener for this port with room (the listener itself is not touched)
    void acceptSyn(uint16_t fromAddr, tcpSegment* seg){
       int8_t id;
       tcpConn* c;
 
-      id = allocConn();
+      id = findFree();
       if(id < 0){
-         dbg(TRANSPORT_CHANNEL, "No free record, ignoring SYN (the client will retry)\n");
+         dbg(TRANSPORT_CHANNEL, "No free record for SYN %hu:%hhu -> port %hhu, ignoring (the client will retry)\n",
+             fromAddr, (uint8_t) seg->srcPort, (uint8_t) seg->destPort);
          return;
       }
+      // the socket layer checks listener, backlog and descriptor space, and reserves
+      // a descriptor for record `id` if it says yes
+      if(!signal TCP.incoming(id, seg->destPort, fromAddr, seg->srcPort)){
+         dbg(TRANSPORT_CHANNEL, "SYN %hu:%hhu -> port %hhu refused by the socket layer, ignoring (the client will retry)\n",
+             fromAddr, (uint8_t) seg->srcPort, (uint8_t) seg->destPort);
+         return;
+      }
+      initConn(id);
 
       c = &conns[id];
       c->localPort  = seg->destPort;
@@ -475,17 +496,29 @@ implementation{
       // server: waiting for the final handshake ACK
       if(c->state == TCP_SYN_RCVD){
          if(seg->flags == TCP_FLAG_SYN){
+            // a retransmitted SYN matched THIS record by its tuple: repeat the
+            // answer, never allocate a second record for the same attempt
             dbg(TRANSPORT_CHANNEL, "conn=%hhu duplicate SYN, resending SYN+ACK\n", id);
             sendSegment(id, TCP_FLAG_SYN | TCP_FLAG_ACK, c->sndUna, NULL, 0);
-         } else if((seg->flags & TCP_FLAG_ACK) && seg->ack == c->sndUna + 1){
+            return;
+         }
+         // the final ACK, or (if that ACK was lost) a data segment carrying the same ack number
+         if(!(seg->flags & TCP_FLAG_SYN) && (seg->flags & (TCP_FLAG_ACK | TCP_FLAG_DATA))
+            && seg->ack == c->sndUna + 1){
             c->sndUna     = seg->ack;
             c->peerWindow = seg->window;
             stopTimer(id);
             setState(id, TCP_ESTABLISHED);
-            signal TCP.accepted(id);
+            // only this SYN_RCVD -> ESTABLISHED transition reports a completed connection,
+            // so a repeated final ACK can never make it "ready to accept" twice
+            signal TCP.established(id);
+            if(!(seg->flags & TCP_FLAG_DATA)){
+               return;
+            }
+            // data that completed the handshake: fall through and keep it
+         } else{
+            return;
          }
-         // data arriving before setup finishes is ignored; the client will resend it
-         return;
       }
 
       // after the handshake
@@ -506,10 +539,12 @@ implementation{
       switch(c->state){
          case TCP_ESTABLISHED:
             if((seg->flags & TCP_FLAG_FIN) && acceptFin(id, seg)){
-               // the other side is done. Our test server closes too,
-               // but only after its app reads everything still buffered.
+               // the other side is done sending. Project 4: we do NOT close by
+               // ourselves any more. The app reads the buffered bytes, then read()
+               // reports EOF, then the app calls close() (-> LAST_ACK).
+               dbg(TRANSPORT_CHANNEL, "conn=%hhu peer closed its direction, %hhu unread bytes before EOF\n",
+                   id, c->rcvCount);
                setState(id, TCP_CLOSE_WAIT);
-               c->closeAsked = TRUE;
             }
             break;
 
@@ -560,6 +595,13 @@ implementation{
 
       // the end of TIME_WAIT is the normal end of a close, not a failure
       if(c->state == TCP_TIME_WAIT){
+         if(c->rcvCount > 0){
+            // unread incoming data stays available until the app consumes it
+            dbg(TRANSPORT_CHANNEL, "conn=%hhu TIME_WAIT over but %hhu unread bytes remain, keeping the record\n",
+                id, c->rcvCount);
+            c->deadline = call tickTimer.getNow() + TCP_TIME_WAIT_MS;
+            return;
+         }
          finishClose(id);
          return;
       }
@@ -629,23 +671,21 @@ implementation{
       }
 
       flagStr(seg->flags, fl);
-      dbg(TRANSPORT_CHANNEL, "RX %s from %hu:%hhu to port %hhu seq=%hu ack=%hu len=%hhu wnd=%hhu\n",
+      dbg(TCP_DETAIL_CHANNEL, "RX %s from %hu:%hhu to port %hhu seq=%hu ack=%hu len=%hhu wnd=%hhu\n",
          fl, msg->src, (uint8_t) seg->srcPort, (uint8_t) seg->destPort,
          (uint16_t) seg->seq, (uint16_t) seg->ack, (uint8_t) seg->len, (uint8_t) seg->window);
 
+      // 1) an existing connection, matched by the FULL tuple (our port, their
+      //    address, their port). Several accepted connections share our port.
       id = findExact(seg->destPort, msg->src, seg->srcPort);
       if(id >= 0){
          handleSegment(id, seg);
          return;
       }
 
-      // 2) no connection yet: only a SYN to a listening port can start one
+      // 2) no connection yet: only a SYN can start one (the socket layer decides)
       if(seg->flags == TCP_FLAG_SYN){
-         if(findListener(seg->destPort) >= 0){
-            acceptSyn(msg->src, seg);
-         } else{
-            dbg(TRANSPORT_CHANNEL, "SYN for port %hhu but nobody is listening, ignoring\n", (uint8_t) seg->destPort);
-         }
+         acceptSyn(msg->src, seg);
          return;
       }
 
@@ -670,21 +710,6 @@ implementation{
             onTimeout(i);
          }
       }
-   }
-
-   command error_t TCP.listen(uint8_t port){
-      int8_t id;
-
-      if(findListener(port) >= 0){
-         return SUCCESS; // already listening
-      }
-      id = allocConn();
-      if(id < 0){
-         return FAIL;
-      }
-      conns[id].localPort = port;
-      setState(id, TCP_LISTEN);
-      return SUCCESS;
    }
 
    command int8_t TCP.connect(uint8_t srcPort, uint16_t destAddr, uint8_t destPort){
@@ -726,7 +751,8 @@ implementation{
          return 0;
       }
       c = &conns[id];
-      if(c->state != TCP_ESTABLISHED || c->closeAsked) {
+      // ESTABLISHED, or CLOSE_WAIT (the peer stopped sending but still receives)
+      if((c->state != TCP_ESTABLISHED && c->state != TCP_CLOSE_WAIT) || c->closeAsked) {
          return 0; // not connected yet, or closing: no new bytes
       }
 
@@ -768,7 +794,9 @@ implementation{
       c->rcvCount -= n;
 
       // if our window was too small for the sender, tell it about the new space
-      if(n > 0 && freeBefore < TCP_MAX_DATA && c->state == TCP_ESTABLISHED) {
+      // (only in states where the peer may still send us data)
+      if(n > 0 && freeBefore < TCP_MAX_DATA
+         && (c->state == TCP_ESTABLISHED || c->state == TCP_FIN_WAIT_1 || c->state == TCP_FIN_WAIT_2)) {
          dbg(TRANSPORT_CHANNEL, "conn=%hhu window reopened to %hhu, sending update\n", id, freeRecvSpace(id));
          sendSegment(id, TCP_FLAG_ACK, c->sndNxt, NULL, 0);
       }
@@ -794,6 +822,49 @@ implementation{
 
    command int8_t TCP.findConn(uint8_t localPort, uint16_t remoteAddr, uint8_t remotePort){
       return findExact(localPort, remoteAddr, remotePort);
+   }
+
+   // drop a record now, without a FIN (listener shutdown / hard release)
+   command void TCP.abort(uint8_t id){
+      if(id >= MAX_CONNECTIONS || conns[id].state == TCP_CLOSED){
+         return;
+      }
+      dbg(TRANSPORT_CHANNEL, "conn=%hhu aborted in %s by the socket layer, record released\n",
+          id, stateName(conns[id].state));
+      setState(id, TCP_CLOSED);
+      conns[id].deadline = 0;
+   }
+
+   command bool TCP.peerClosed(uint8_t id){
+      if(id >= MAX_CONNECTIONS || conns[id].state == TCP_CLOSED){
+         return FALSE;
+      }
+      return conns[id].finRcvd;
+   }
+
+   command uint8_t TCP.getState(uint8_t id){
+      if(id >= MAX_CONNECTIONS){
+         return TCP_CLOSED;
+      }
+      return conns[id].state;
+   }
+
+   command uint8_t TCP.rcvQueued(uint8_t id){
+      if(id >= MAX_CONNECTIONS){
+         return 0;
+      }
+      return conns[id].rcvCount;
+   }
+
+   command uint8_t TCP.sndQueued(uint8_t id){
+      if(id >= MAX_CONNECTIONS){
+         return 0;
+      }
+      return (uint8_t)(conns[id].sndEnd - conns[id].sndUna);
+   }
+
+   command char* TCP.stateName(uint8_t s){
+      return stateName(s);
    }
 
 }   

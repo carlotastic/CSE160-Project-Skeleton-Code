@@ -17,11 +17,11 @@ enum{
 enum{
     TCP_HEADER_LENGTH = 9,
     TCP_MAX_DATA = PACKET_MAX_PAYLOAD_SIZE - TCP_HEADER_LENGTH,
-    TCP_BUFFER_SIZE = 128, // What is this for?
+    TCP_BUFFER_SIZE = 128, // send buffer and receive buffer size, per connection record
     TCP_SEND_WINDOW = 44, // fixed sender window size
     TCP_INIT_SSTHRESH = 128,   // slow start until cwnd reaches this (bytes)
     TCP_DUPACK_THRESHOLD = 3,  // this many duplicate ACKs in a row = a lost segment
-    MAX_CONNECTIONS = 4, // What is this for?
+    MAX_CONNECTIONS = 4, // transport connection records per node (listeners do NOT use one in Project 4)
     TCP_TICK_MS = 250,
     TCP_RTO_MS = 3000, // What is this
     TCP_MAX_RETRIES = 8,
@@ -75,6 +75,7 @@ typedef struct tcpConn{
     uint8_t rcvBuf[TCP_BUFFER_SIZE];
     uint8_t rcvCount;
     uint8_t rcvRead;
+    bool finRcvd; // the peer's FIN arrived in order: no more bytes will come (EOF once rcvCount is 0)
 
     // timer 
     uint32_t deadline;

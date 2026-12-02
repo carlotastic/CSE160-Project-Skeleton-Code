@@ -33,8 +33,10 @@ implementation {
     components IPC;
     Node.IP -> IPC;
 
-    components TransportC;
-    Node.TCP -> TransportC;
+    // Project 4: the app gets sockets only. SocketC wires itself to the
+    // Project 3 transport (TransportC); Node never touches TCP directly.
+    components SocketC;
+    Node.Transport -> SocketC;
 
     components new TimerMilliC() as appTimer;
     Node.appTimer -> appTimer;
